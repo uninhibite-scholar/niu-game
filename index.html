@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>摸牛比大小（学习演示版）</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <h1 class="title">摸牛比大小（玩家 vs 电脑）</h1>
+      <p class="subtitle">
+        本页面仅用于技术学习和玩法演示，请勿用于任何形式的真实赌博或金钱往来。
+      </p>
+
+      <section class="card">
+        <h2>玩家筹码</h2>
+        <div class="row space-between">
+          <div>你当前筹码：<span id="playerChips" class="chips"></span></div>
+          <div>电脑筹码：<span id="aiChips" class="chips"></span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>1. 下注阶段</h2>
+        <p>本局阶段：<span id="phaseText"></span></p>
+        <p>电脑本局先行下注：<span id="aiBet" class="chips"></span></p>
+        <div class="row">
+          <div class="grow">
+            <input
+              id="betInput"
+              type="number"
+              placeholder="输入你的下注筹码"
+            />
+            <div class="hint">不能超过你当前持有的筹码。</div>
+          </div>
+          <button id="betBtn" class="btn primary">确认下注</button>
+        </div>
+        <hr />
+        <p>你本局下注：<span id="playerBet" class="chips"></span></p>
+        <p>总奖池：<span id="totalPot" class="chips highlight"></span></p>
+      </section>
+
+      <section class="card">
+        <h2>2. 规则选择（比大 / 比小）</h2>
+        <p>当前规则：<span id="ruleText" class="chips"></span></p>
+        <p class="hint">
+          电脑先拿 5 张牌并下注。若你下注更多，则由你选择比大/比小；否则由电脑按照自己牌力自动选择。
+        </p>
+        <div id="ruleButtons" class="row">
+          <button data-rule="bigger" class="btn">选择比大</button>
+          <button data-rule="smaller" class="btn">选择比小</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3. 发牌、摸牛与结算</h2>
+        <p class="hint">
+          使用 54 张扑克牌（含大小王）。2-10 按面值，J/Q/K/大小王=10 点，A=1 点。每人 5
+          张牌，系统自动算牛；牛型相同则根据最大牌（大王&gt;小王&gt;K&gt;...&gt;2&gt;A，同牌面时黑桃&gt;红桃&gt;梅花&gt;方块）判定胜负。
+        </p>
+        <button id="dealBtn" class="btn primary">发牌并算牛</button>
+
+        <div class="hands">
+          <div class="hand">
+            <h3>你的 5 张牌</h3>
+            <div id="playerCards" class="cards"></div>
+            <p>你的牛型：<span id="playerNiu" class="chips"></span></p>
+            <p>你的最大牌：<span id="playerMax" class="chips"></span></p>
+          </div>
+          <div class="hand">
+            <h3>电脑的 5 张牌</h3>
+            <div id="aiCards" class="cards"></div>
+            <p>电脑牛型：<span id="aiNiu" class="chips"></span></p>
+            <p>电脑最大牌：<span id="aiMax" class="chips"></span></p>
+          </div>
+        </div>
+
+        <div id="resultBox" class="result hidden">
+          <p class="result-main" id="resultText"></p>
+          <p class="hint" id="detailText"></p>
+          <p>你本局筹码变化：<span id="playerDelta" class="chips highlight"></span></p>
+          <p>电脑本局筹码变化：<span id="aiDelta" class="chips"></span></p>
+          <button id="nextBtn" class="btn">开始下一局</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="./main.js"></script>
+  </body>
+</html>
+
+
