@@ -154,8 +154,8 @@ function chooseRuleForAi(niuScore) {
 
 // ------- 游戏状态 -------
 const state = {
-  playerChips: 1000,
-  aiChips: 1000,
+  playerChips: 10000,
+  aiChips: 10000,
   playerBet: 0,
   aiBet: 0,
   totalPot: 0,
@@ -181,6 +181,7 @@ const el = {
   aiBet: $('aiBet'),
   betInput: $('betInput'),
   betBtn: $('betBtn'),
+  allInBtn: $('allInBtn'),
   playerBet: $('playerBet'),
   totalPot: $('totalPot'),
   ruleText: $('ruleText'),
@@ -367,20 +368,22 @@ function settleResult() {
   let detailText = '';
 
   if (cmp === 0) {
-    const cardCmp = compareCardForMax(state.playerNiu.maxCard, state.aiNiu.maxCard);
-    if (cardCmp === 1) {
-      cmp = 1;
-      detailText = `牛型相同，对比最大牌：你的 ${state.playerNiu.maxCard.label} 优于 电脑的 ${state.aiNiu.maxCard.label}。`;
-    } else if (cardCmp === -1) {
-      cmp = -1;
-      detailText = `牛型相同，对比最大牌：电脑的 ${state.aiNiu.maxCard.label} 优于 你的 ${state.playerNiu.maxCard.label}。`;
-    } else {
+    const rawCmp = compareCardForMax(state.playerNiu.maxCard, state.aiNiu.maxCard);
+    if (rawCmp === 0) {
       return {
         resultText: '本局平局，牛型和最大牌完全相同，双方取回各自筹码。',
         detailText: '',
         playerDelta: 0,
         aiDelta: 0
       };
+    } else {
+      // rule === bigger -> 最大牌大者赢；rule === smaller -> 最大牌小者赢
+      cmp = rule === 'bigger' ? rawCmp : -rawCmp;
+      if (cmp === 1) {
+        detailText = `牛型相同，对比最大牌：根据「${rule === 'bigger' ? '比大' : '比小'}」规则，你的 ${state.playerNiu.maxCard.label} 战胜了 电脑的 ${state.aiNiu.maxCard.label}。`;
+      } else if (cmp === -1) {
+        detailText = `牛型相同，对比最大牌：根据「${rule === 'bigger' ? '比大' : '比小'}」规则，电脑的 ${state.aiNiu.maxCard.label} 战胜了 你的 ${state.playerNiu.maxCard.label}。`;
+      }
     }
   }
 
@@ -389,21 +392,34 @@ function settleResult() {
   let aiDelta = 0;
 
   if (cmp === 1) {
-    resultText = `你获胜！根据规则 ${rule === 'bigger' ? '比大' : '比小'}，你赢得了奖池 ${total} 筹码。`;
-    playerDelta = total;
+    // 你赢：净赚对手的下注，自己下的只是拿回去
+    resultText = `你获胜！根据规则 ${rule === 'bigger' ? '比大' : '比小'}，你赢得了奖池 ${total} 筹码（净赚 ${aiBet}）。`;
+    playerDelta = aiBet;
     aiDelta = -aiBet;
   } else {
-    resultText = `你输了。本局由电脑获胜，赢得奖池 ${total} 筹码。`;
+    // 你输：净亏自己下注的筹码
+    resultText = `你输了。本局由电脑获胜，赢得奖池 ${total} 筹码（你损失 ${playerBet}）。`;
     playerDelta = -playerBet;
-    aiDelta = total;
+    aiDelta = playerBet;
   }
 
   return { resultText, detailText, playerDelta, aiDelta };
 }
 
+function onAllIn() {
+  if (state.phase !== 'bet') return;
+  if (state.playerChips <= 0) {
+    alert('你已经没有筹码可以 All in 了');
+    return;
+  }
+  el.betInput.value = String(state.playerChips);
+  onConfirmBet();
+}
+
 // ------- 事件绑定 -------
 function init() {
   el.betBtn.addEventListener('click', onConfirmBet);
+  el.allInBtn.addEventListener('click', onAllIn);
   el.ruleButtons.addEventListener('click', (e) => {
     const rule = e.target.dataset.rule;
     if (!rule) return;
